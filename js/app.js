@@ -158,6 +158,16 @@ function updateCount() {
   $("bar").style.width = `${(jumps / JUMPS_NEEDED) * 100}%`;
 }
 
+// Open the page with ?debug to see what the detector reads
+const DEBUG = new URLSearchParams(location.search).has("debug");
+let frames = [];
+function fps() {
+  const now = performance.now();
+  frames.push(now);
+  frames = frames.filter((t) => now - t < 1000);
+  return frames.length;
+}
+
 const HINTS = {
   none: "Get in front of the camera",
   hidden: "Step back — show shoulders to hips",
@@ -202,18 +212,22 @@ async function startRinging() {
 
   const loop = () => {
     if (!ringing) return;
-    if (video.readyState >= 2 && video.currentTime !== lastTime) {
-      lastTime = video.currentTime;
+    // Some phones don't advance currentTime on live camera video, so don't rely on it
+    const ts = performance.now();
+    if (video.readyState >= 2 && video.videoWidth && ts > lastTime) {
+      lastTime = ts;
       canvas.width = video.videoWidth;
       canvas.height = video.videoHeight;
 
-      const { state, jumped, landmarks } = detector.detect(video, performance.now());
+      const { state, jumped, landmarks, rise } = detector.detect(video, ts);
 
       if (landmarks) {
         drawer.drawConnectors(landmarks, PoseLandmarker.POSE_CONNECTIONS, { color: "#ff7a1a", lineWidth: 4 });
         drawer.drawLandmarks(landmarks, { color: "#ffffff", radius: 3 });
       }
-      $("hint").textContent = HINTS[state];
+      $("hint").textContent = DEBUG
+        ? `${state} · rise ${rise.toFixed(2)} · ${fps()} fps`
+        : HINTS[state];
 
       if (jumped) {
         jumps++;
