@@ -3,75 +3,40 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0d0f14">
+  <meta name="theme-color" content="#4a73d8">
   <title>JumpAlarm</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
+  <div class="topbar">⏰</div>
+
   <!-- Home -->
   <main id="home" class="screen">
-    <header class="top">
-      <h1>Jump<span>Alarm</span></h1>
-      <div class="clock" id="clock">--:--</div>
-      <p class="muted">The alarm that makes you jump out of bed.</p>
-    </header>
+    <section class="card alarm-card">
+      <div class="days" id="days">
+        <button data-day="1">Mo</button>
+        <button data-day="2">Tu</button>
+        <button data-day="3">We</button>
+        <button data-day="4">Th</button>
+        <button data-day="5">Fr</button>
+        <button data-day="6">Sa</button>
+        <button data-day="0">Su</button>
+      </div>
 
-    <section class="card">
-      <h3>⏰ Alarm</h3>
-      <input type="time" id="time">
+      <input type="time" id="time" class="big-time">
+
       <div class="row">
-        <button id="setBtn" class="primary">Set alarm</button>
-        <button id="testBtn" class="ghost">Test now</button>
+        <button id="setBtn" class="btn confirm">Confirm</button>
+        <button id="cancelBtn" class="btn cancel">Cancel</button>
       </div>
-      <div id="statusCard" class="status" hidden>
-        <div>
-          <small>Rings at</small>
-          <strong id="statusTime"></strong>
-          <small id="statusIn"></small>
-        </div>
-        <button id="cancelBtn" class="ghost small">Cancel</button>
-      </div>
-    </section>
 
-    <section class="card">
-      <h3>🔔 Sound</h3>
-      <div class="sound-grid" id="soundGrid"></div>
-      <label class="ghost upload">
-        🎵 Upload your own sound
-        <input type="file" id="soundFile" accept="audio/*" hidden>
-      </label>
-      <small id="customName" class="muted"></small>
-      <div class="volume">
-        <span>🔈</span>
-        <input type="range" id="volume" min="0" max="1" step="0.05">
-        <span>🔊</span>
-      </div>
-      <button id="previewBtn" class="ghost">▶ Preview</button>
+      <p id="statusText" class="status-text">No alarm set</p>
     </section>
-
-    <section class="card">
-      <h3>🦘 Challenge</h3>
-      <small class="muted">Jumps to stop it</small>
-      <div class="chips" id="jumpChips">
-        <button data-value="5">5</button>
-        <button data-value="10">10</button>
-        <button data-value="20">20</button>
-        <button data-value="30">30</button>
-      </div>
-      <small class="muted">Sensitivity</small>
-      <div class="chips" id="sensChips">
-        <button data-value="easy">Easy</button>
-        <button data-value="normal">Normal</button>
-        <button data-value="hard">Hard</button>
-      </div>
-    </section>
-
-    <p class="tip">Keep this tab open and the screen on. Place your device so the camera sees you from shoulders to hips.</p>
     <p id="loading" class="tip"></p>
   </main>
 
-  <!-- Ringing -->
+  <!-- Ringing: no stop button, only jumping ends it -->
   <main id="ring" class="screen" hidden>
     <div class="stage">
       <video id="video" autoplay playsinline muted></video>
@@ -87,10 +52,12 @@
 
   <!-- Done -->
   <main id="done" class="screen" hidden>
-    <div class="done-icon">☀️</div>
-    <h1>You're awake!</h1>
-    <p id="doneText" class="muted"></p>
-    <button id="homeBtn" class="primary">Back home</button>
+    <section class="card done-card">
+      <div class="done-icon">☀️</div>
+      <h2>You're awake!</h2>
+      <p id="doneText" class="muted"></p>
+      <button id="homeBtn" class="btn confirm">Back home</button>
+    </section>
   </main>
 
   <script type="module" src="js/app.js"></script>

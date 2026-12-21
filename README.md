@@ -3,18 +3,16 @@
 An alarm that won't stop ringing until you jump. It uses your camera and pose detection to count your jumps, right in the browser.
 
 ## Features
-- ⏰ Set a wake-up time
-- 🔔 Built-in alarm sounds (Classic, Siren, Digital, Chime) or upload your own
-- 🔊 Volume control and preview
-- 🦘 Choose 5, 10, 20 or 30 jumps
-- 🎯 Easy / Normal / Hard sensitivity
+- ⏰ Set a wake-up time and pick repeat days (Mo–Su)
+- 🎬 One fixed alarm sound (`sounds/wake-up-clip.mp3`)
+- 🚫 No stop or snooze button: the only way to stop it is 10 jumps
 - 📷 Live camera view with pose skeleton
-- 💾 Settings saved in the browser
+- 💾 Time and days saved in the browser
 
 ## Tech
 - HTML, CSS, vanilla JavaScript (ES modules)
 - [MediaPipe Pose Landmarker](https://developers.google.com/mediapipe/solutions/vision/pose_landmarker) for jump detection
-- Web Audio API for sounds
+- Web Audio API for the alarm sound
 
 ## Project structure
 ```
@@ -22,11 +20,13 @@ jump-alarm/
 ├── index.html
 ├── css/
 │   └── style.css
-└── js/
+├── js/
     ├── app.js        # UI and alarm flow
     ├── detector.js   # pose model + jump counting
-    ├── sounds.js     # alarm sounds
-    └── storage.js    # saved settings and uploaded sound
+    ├── sounds.js     # plays the alarm clip
+    └── storage.js    # saved time and days
+└── sounds/
+    └── wake-up-clip.mp3
 ```
 
 ## Run locally
@@ -35,7 +35,7 @@ git clone https://github.com/benedictkendima/jump-alarm.git
 cd jump-alarm
 python -m http.server 8000
 ```
-Open http://localhost:8000 and press **Test now**.
+Open http://localhost:8000, set the alarm a minute ahead and press **Confirm**.
 
 > The camera only works on `localhost` or HTTPS.
 
