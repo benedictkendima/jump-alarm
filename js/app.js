@@ -3,12 +3,11 @@ import { SoundPlayer } from "./sounds.js";
 import { loadSettings, saveSettings } from "./storage.js";
 
 const JUMPS_NEEDED = 10;
-const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 const $ = (id) => document.getElementById(id);
 const show = (name) => ["home", "ring", "done"].forEach((s) => ($(s).hidden = s !== name));
 
-const settings = loadSettings({ time: "07:00", days: [] });
+const settings = loadSettings({ time: "06:30" });
 const sound = new SoundPlayer();
 const detector = new JumpDetector();
 
@@ -17,43 +16,65 @@ let jumps = 0, ringStart = 0, ringing = false;
 
 const persist = () => saveSettings(settings);
 
-/* ---------- Repeat days ---------- */
-function paintDays() {
-  document.querySelectorAll("#days button").forEach((b) =>
-    b.classList.toggle("active", settings.days.includes(Number(b.dataset.day))));
+/* ---------- Scroll-wheel time picker ---------- */
+const ITEM_H = 44;
+
+function buildWheel(el, values) {
+  el.innerHTML =
+    `<div class="spacer"></div>` +
+    values.map((v) => `<div class="item">${v}</div>`).join("") +
+    `<div class="spacer"></div>`;
+  const items = [...el.querySelectorAll(".item")];
+  const index = () => Math.min(values.length - 1, Math.max(0, Math.round(el.scrollTop / ITEM_H)));
+  const paint = () => {
+    const i = index();
+    items.forEach((it, k) => it.classList.toggle("selected", k === i));
+  };
+
+  let t;
+  el.addEventListener("scroll", () => {
+    paint();
+    clearTimeout(t);
+    t = setTimeout(saveTime, 150);
+  });
+  items.forEach((it, k) => (it.onclick = () => el.scrollTo({ top: k * ITEM_H, behavior: "smooth" })));
+
+  return {
+    get: () => values[index()],
+    set: (v) => { el.scrollTop = Math.max(0, values.indexOf(v)) * ITEM_H; paint(); },
+  };
 }
 
-$("days").onclick = (e) => {
-  const btn = e.target.closest("button");
-  if (!btn) return;
-  const d = Number(btn.dataset.day);
-  settings.days = settings.days.includes(d)
-    ? settings.days.filter((x) => x !== d)
-    : [...settings.days, d];
-  persist();
-  paintDays();
-  if (alarmAt) scheduleNext();
-};
+const hours = buildWheel($("hourWheel"), Array.from({ length: 12 }, (_, i) => String(i + 1)));
+const minutes = buildWheel($("minWheel"), Array.from({ length: 60 }, (_, i) => String(i).padStart(2, "0")));
+const ampm = buildWheel($("ampmWheel"), ["AM", "PM"]);
 
-$("time").value = settings.time;
-$("time").onchange = () => { settings.time = $("time").value; persist(); };
+// "HH:MM" (24h) <-> wheels
+function readWheels() {
+  const h12 = Number(hours.get());
+  const h = (h12 % 12) + (ampm.get() === "PM" ? 12 : 0);
+  return `${String(h).padStart(2, "0")}:${minutes.get()}`;
+}
 
-// Next ring time: today/tomorrow if no days picked, else the next picked day
-function nextAlarm(time, days) {
+function setWheels(time) {
   const [h, m] = time.split(":").map(Number);
-  const now = new Date();
-  for (let i = 0; i < 8; i++) {
-    const t = new Date(now);
-    t.setDate(now.getDate() + i);
-    t.setHours(h, m, 0, 0);
-    if (t > now && (days.length === 0 || days.includes(t.getDay()))) return t;
-  }
-  return null;
+  hours.set(String(h % 12 || 12));
+  minutes.set(String(m).padStart(2, "0"));
+  ampm.set(h >= 12 ? "PM" : "AM");
 }
 
-function scheduleNext() {
-  alarmAt = nextAlarm(settings.time, settings.days);
-  tick();
+function saveTime() {
+  settings.time = readWheels();
+  persist();
+}
+
+// Next ring time: today if still ahead, else tomorrow
+function nextAlarm(time) {
+  const [h, m] = time.split(":").map(Number);
+  const t = new Date();
+  t.setHours(h, m, 0, 0);
+  if (t <= new Date()) t.setDate(t.getDate() + 1);
+  return t;
 }
 
 function renderStatus() {
@@ -64,9 +85,8 @@ function renderStatus() {
     return;
   }
   const mins = Math.ceil((alarmAt - new Date()) / 60000);
-  const time = alarmAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-  const repeat = settings.days.length ? " · repeats" : "";
-  el.textContent = `Rings ${DAY_NAMES[alarmAt.getDay()]} ${time} · in ${Math.floor(mins / 60)}h ${mins % 60}m${repeat}`;
+  const time = alarmAt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  el.textContent = `Alarm set for ${time} · in ${Math.floor(mins / 60)}h ${mins % 60}m`;
   el.classList.add("on");
 }
 
@@ -111,7 +131,7 @@ window.addEventListener("beforeunload", (e) => {
 /* ---------- Alarm timer ---------- */
 function tick() {
   if (alarmAt && alarmAt - new Date() <= 0) {
-    alarmAt = settings.days.length ? nextAlarm(settings.time, settings.days) : null;
+    alarmAt = null;
     startRinging();
   }
   renderStatus();
@@ -119,11 +139,10 @@ function tick() {
 setInterval(tick, 1000);
 
 $("setBtn").onclick = async () => {
-  settings.time = $("time").value;
-  if (!settings.time) return alert("Pick a wake-up time first");
-  persist();
+  saveTime();
   if (!(await prepare())) return;
-  scheduleNext();
+  alarmAt = nextAlarm(settings.time);
+  renderStatus();
 };
 
 $("cancelBtn").onclick = () => {
@@ -223,6 +242,6 @@ function finish() {
 }
 
 /* ---------- Start up ---------- */
-paintDays();
+setWheels(settings.time);
 renderStatus();
 sound.load().catch(() => {});

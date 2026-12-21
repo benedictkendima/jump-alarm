@@ -3,11 +3,11 @@
 An alarm that won't stop ringing until you jump. It uses your camera and pose detection to count your jumps, right in the browser.
 
 ## Features
-- ⏰ Set a wake-up time and pick repeat days (Mo–Su)
+- ⏰ Scroll-wheel time picker (Cancel · Add Alarm · Save)
 - 🎬 One fixed alarm sound (`sounds/wake-up-clip.mp3`)
 - 🚫 No stop or snooze button: the only way to stop it is 10 jumps
 - 📷 Live camera view with pose skeleton
-- 💾 Time and days saved in the browser
+- 💾 Alarm time saved in the browser
 
 ## Tech
 - HTML, CSS, vanilla JavaScript (ES modules)
@@ -24,7 +24,7 @@ jump-alarm/
     ├── app.js        # UI and alarm flow
     ├── detector.js   # pose model + jump counting
     ├── sounds.js     # plays the alarm clip
-    └── storage.js    # saved time and days
+    └── storage.js    # saved alarm time
 └── sounds/
     └── wake-up-clip.mp3
 ```
@@ -35,7 +35,7 @@ git clone https://github.com/benedictkendima/jump-alarm.git
 cd jump-alarm
 python -m http.server 8000
 ```
-Open http://localhost:8000, set the alarm a minute ahead and press **Confirm**.
+Open http://localhost:8000, set the alarm a minute ahead and press **Save**.
 
 > The camera only works on `localhost` or HTTPS.
 

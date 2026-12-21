@@ -3,37 +3,31 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#4a73d8">
+  <meta name="theme-color" content="#000000">
   <title>JumpAlarm</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
-  <div class="topbar">⏰</div>
-
-  <!-- Home -->
+  <!-- Home: set the alarm -->
   <main id="home" class="screen">
-    <section class="card alarm-card">
-      <div class="days" id="days">
-        <button data-day="1">Mo</button>
-        <button data-day="2">Tu</button>
-        <button data-day="3">We</button>
-        <button data-day="4">Th</button>
-        <button data-day="5">Fr</button>
-        <button data-day="6">Sa</button>
-        <button data-day="0">Su</button>
-      </div>
+    <section class="sheet">
+      <header class="sheet-head">
+        <button id="cancelBtn" class="link">Cancel</button>
+        <h1>Add Alarm</h1>
+        <button id="setBtn" class="link bold">Save</button>
+      </header>
 
-      <input type="time" id="time" class="big-time">
-
-      <div class="row">
-        <button id="setBtn" class="btn confirm">Confirm</button>
-        <button id="cancelBtn" class="btn cancel">Cancel</button>
+      <div class="picker">
+        <div class="highlight"></div>
+        <div class="wheel" id="hourWheel"></div>
+        <div class="wheel" id="minWheel"></div>
+        <div class="wheel" id="ampmWheel"></div>
       </div>
 
       <p id="statusText" class="status-text">No alarm set</p>
+      <p id="loading" class="status-text"></p>
     </section>
-    <p id="loading" class="tip"></p>
   </main>
 
   <!-- Ringing: no stop button, only jumping ends it -->
@@ -52,11 +46,11 @@
 
   <!-- Done -->
   <main id="done" class="screen" hidden>
-    <section class="card done-card">
+    <section class="sheet done-card">
       <div class="done-icon">☀️</div>
       <h2>You're awake!</h2>
-      <p id="doneText" class="muted"></p>
-      <button id="homeBtn" class="btn confirm">Back home</button>
+      <p id="doneText" class="status-text"></p>
+      <button id="homeBtn" class="link bold">Back</button>
     </section>
   </main>
 
