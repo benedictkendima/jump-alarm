@@ -1,0 +1,170 @@
+:root {
+  --bg: #0d0f14;
+  --card: #171a22;
+  --line: #2a2f3b;
+  --text: #f4f4f6;
+  --muted: #9097a6;
+  --accent: #ff7a1a;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, sans-serif;
+  background: radial-gradient(circle at top, #1a1410 0%, var(--bg) 55%);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+.screen {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 28px 20px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.top { text-align: center; }
+h1 { font-size: 2.2rem; margin: 0; }
+h1 span { color: var(--accent); }
+h3 { margin: 0; font-size: 1rem; }
+.clock { font-size: 4.5rem; font-weight: 800; letter-spacing: -2px; margin: 8px 0 0; }
+.muted { color: var(--muted); margin: 0; }
+.tip { color: var(--muted); font-size: .85rem; text-align: center; margin: 0; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+input[type=time] {
+  font-size: 2.6rem;
+  background: transparent;
+  color: var(--text);
+  border: none;
+  border-bottom: 2px solid var(--line);
+  padding: 4px 0;
+  color-scheme: dark;
+  width: 100%;
+}
+
+.row { display: flex; gap: 10px; }
+.row > * { flex: 1; }
+
+.primary, .ghost {
+  padding: 14px;
+  border-radius: 14px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  text-align: center;
+  font-family: inherit;
+}
+.primary { background: var(--accent); color: #000; }
+.primary:active, .ghost:active { transform: scale(.98); }
+.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
+.small { padding: 8px 14px; font-size: .9rem; }
+
+.status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #ff7a1a14;
+  border: 1px solid #ff7a1a55;
+  border-radius: 14px;
+  padding: 12px 16px;
+}
+.status div { display: flex; flex-direction: column; }
+.status strong { font-size: 1.8rem; }
+.status small { color: var(--muted); }
+
+/* Sound picker */
+.sound-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.sound-grid button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  font-size: .95rem;
+  cursor: pointer;
+  font-family: inherit;
+}
+.sound-grid button span { font-size: 1.3rem; }
+.sound-grid button.active { border-color: var(--accent); background: #ff7a1a22; }
+
+.upload { display: block; }
+
+.volume { display: flex; align-items: center; gap: 10px; }
+.volume input { flex: 1; accent-color: var(--accent); }
+
+/* Chips */
+.chips { display: flex; gap: 8px; }
+.chips button {
+  flex: 1;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  font-size: 1rem;
+  cursor: pointer;
+  font-family: inherit;
+}
+.chips button.active { background: var(--accent); border-color: var(--accent); color: #000; font-weight: 700; }
+
+/* Ringing screen */
+#ring { max-width: none; padding: 0; height: 100vh; gap: 0; }
+.stage { position: relative; flex: 1; overflow: hidden; background: #000; }
+video, canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+}
+.hud {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px;
+  text-shadow: 0 2px 12px #000;
+  pointer-events: none;
+}
+.hud h2 { margin: 0; font-size: 2.2rem; letter-spacing: 2px; }
+.counter { font-size: 4rem; font-weight: 800; }
+.counter span:first-child { color: var(--accent); font-size: 7rem; }
+#hint { font-size: 1.3rem; background: #0009; padding: 8px 16px; border-radius: 99px; }
+
+.progress { height: 10px; background: #222; }
+#bar { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+
+.ringing .stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 14px solid #e11;
+  animation: flash 1s infinite;
+  pointer-events: none;
+}
+@keyframes flash { 50% { opacity: 0; } }
+
+/* Done screen */
+#done { text-align: center; justify-content: center; min-height: 100vh; }
+.done-icon { font-size: 5rem; }
